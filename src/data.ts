@@ -1,0 +1,111 @@
+import type { Dev } from "./types";
+
+export const developers: Dev[] = [
+{
+id: 1,
+imageUrl: "https://i.pravatar.cc/400?img=47",
+firstname: "Anna",
+lastname: "Bianchi",
+birthDate: "1994-05-18",
+gender: "f",
+skills: [
+{ label: "HTML/CSS", type: "front-end", value: 95 },
+{ label: "JavaScript", type: "front-end", value: 92 },
+{ label: "TypeScript", type: "front-end", value: 88 },
+{ label: "React", type: "front-end", value: 96 },
+{ label: "Node.js", type: "back-end", value: 85 },
+{ label: "Java", type: "back-end", value: 72 },
+{ label: "Database", type: "back-end", value: 78 },
+],
+},
+
+{
+id: 2,
+imageUrl: "https://i.pravatar.cc/400?img=12",
+firstname: "Luca",
+lastname: "Rossi",
+birthDate: "1995-11-03",
+gender: "m",
+skills: [
+{ label: "HTML/CSS", type: "front-end", value: 70 },
+{ label: "JavaScript", type: "front-end", value: 82 },
+{ label: "TypeScript", type: "front-end", value: 76 },
+{ label: "React", type: "front-end", value: 72 },
+{ label: "Node.js", type: "back-end", value: 95 },
+{ label: "Java", type: "back-end", value: 90 },
+{ label: "Database", type: "back-end", value: 93 },
+],
+},
+
+{
+id: 3,
+imageUrl: "https://i.pravatar.cc/400?img=32",
+firstname: "Giulia",
+lastname: "Verdi",
+birthDate: "1997-02-25",
+gender: "f",
+skills: [
+{ label: "HTML/CSS", type: "front-end", value: 89 },
+{ label: "JavaScript", type: "front-end", value: 87 },
+{ label: "TypeScript", type: "front-end", value: 94 },
+{ label: "React", type: "front-end", value: 91 },
+{ label: "Node.js", type: "back-end", value: 83 },
+{ label: "Java", type: "back-end", value: 78 },
+{ label: "Database", type: "back-end", value: 85 },
+],
+},
+
+{
+id: 4,
+imageUrl: "https://i.pravatar.cc/400?img=68",
+firstname: "Marco",
+lastname: "Neri",
+birthDate: "1997-08-14",
+gender: "m",
+skills: [
+{ label: "HTML/CSS", type: "front-end", value: 68 },
+{ label: "JavaScript", type: "front-end", value: 78 },
+{ label: "TypeScript", type: "front-end", value: 80 },
+{ label: "React", type: "front-end", value: 75 },
+{ label: "Node.js", type: "back-end", value: 88 },
+{ label: "Java", type: "back-end", value: 82 },
+{ label: "Database", type: "back-end", value: 94 },
+],
+},
+
+{
+id: 5,
+imageUrl: "https://i.pravatar.cc/400?img=44",
+firstname: "Sara",
+lastname: "Pacioni",
+birthDate: "2000-06-15",
+gender: "f",
+skills: [
+{ label: "HTML/CSS", type: "front-end", value: 88 },
+{ label: "JavaScript", type: "front-end", value: 88 },
+{ label: "TypeScript", type: "front-end", value: 90 },
+{ label: "React", type: "front-end", value: 85 },
+{ label: "Node.js", type: "back-end", value: 75 },
+{ label: "Java", type: "back-end", value: 70 },
+{ label: "Database", type: "back-end", value: 70 },
+],
+},
+
+{
+id: 6,
+imageUrl: "https://i.pravatar.cc/400?img=5",
+firstname: "Alex",
+lastname: "Ferrari",
+birthDate: "2000-06-30",
+gender: "unknown",
+skills: [
+{ label: "HTML/CSS", type: "front-end", value: 76 },
+{ label: "JavaScript", type: "front-end", value: 88 },
+{ label: "TypeScript", type: "front-end", value: 86 },
+{ label: "React", type: "front-end", value: 84 },
+{ label: "Node.js", type: "back-end", value: 88 },
+{ label: "Java", type: "back-end", value: 88 },
+{ label: "Database", type: "back-end", value: 91 },
+],
+},
+];
