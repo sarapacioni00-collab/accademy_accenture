@@ -707,3 +707,13 @@ button {
   }
 
 }
+
+/* Card Front-end: viola */
+.comparison-card.front-end {
+  border-left-color: #7c3aed;
+}
+
+/* Card Back-end: verde */
+.comparison-card.back-end {
+  border-left-color: #22c55e;
+}

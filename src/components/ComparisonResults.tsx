@@ -1,422 +1,573 @@
 import type {
-  Dev,
-  Skill,
-  SkillType,
+Dev,
+Skill,
+SkillType,
 } from "../types";
 
 type ComparisonResultsProps = {
-  devA: Dev;
-  devB: Dev;
+devA: Dev;
+devB: Dev;
 };
 
+type ComparisonResult =
+| "A"
+| "B"
+| "tie";
 
 function getSkillByLabel(
-  dev: Dev,
-  label: string
+dev: Dev,
+label: string
 ): Skill | undefined {
-
-  return dev.skills.find(
-    (skill) =>
-      skill.label.toLowerCase() ===
-      label.toLowerCase()
-  );
+return dev.skills.find(
+(skill) =>
+skill.label.toLowerCase() ===
+label.toLowerCase()
+);
 }
-
 
 function calculateOverallAverage(
-  dev: Dev
+dev: Dev
 ): number {
-
-  if (dev.skills.length === 0) {
-    return 0;
-  }
-
-  const total = dev.skills.reduce(
-    (sum, skill) => sum + skill.value,
-    0
-  );
-
-  return total / dev.skills.length;
+if (dev.skills.length === 0) {
+return 0;
 }
 
+const total = dev.skills.reduce(
+(sum, skill) =>
+sum + skill.value,
+0
+);
+
+return total / dev.skills.length;
+}
 
 function calculateAverageByType(
-  dev: Dev,
-  type: SkillType
+dev: Dev,
+type: SkillType
 ): number {
+const skills = dev.skills.filter(
+(skill) =>
+skill.type === type
+);
 
-  const skills = dev.skills.filter(
-    (skill) => skill.type === type
-  );
-
-  if (skills.length === 0) {
-    return 0;
-  }
-
-  const total = skills.reduce(
-    (sum, skill) => sum + skill.value,
-    0
-  );
-
-  return total / skills.length;
+if (skills.length === 0) {
+return 0;
 }
 
+const total = skills.reduce(
+(sum, skill) =>
+sum + skill.value,
+0
+);
+
+return total / skills.length;
+}
 
 function compareValues(
-  valueA: number,
-  valueB: number
-): "A" | "B" | "tie" {
-
-  if (valueA > valueB) {
-    return "A";
-  }
-
-  if (valueB > valueA) {
-    return "B";
-  }
-
-  return "tie";
+valueA: number,
+valueB: number
+): ComparisonResult {
+if (valueA > valueB) {
+return "A";
 }
 
+if (valueB > valueA) {
+return "B";
+}
 
-function getDeveloperLabel(
-  dev: Dev
+return "tie";
+}
+
+/*
+Testo corretto quando i due
+partecipanti sono alla pari.
+*/
+function getPairLabel(
+devA: Dev,
+devB: Dev
+): string {
+if (
+devA.gender === "f" &&
+devB.gender === "f"
 ) {
-
-  return dev.gender === "f"
-    ? "la sviluppatrice"
-    : "lo sviluppatore";
+return "le due sviluppatrici";
 }
 
+if (
+devA.gender === "m" &&
+devB.gender === "m"
+) {
+return "i due sviluppatori";
+}
 
+return "i due sviluppatori";
+}
+
+/*
+"il migliore" oppure
+"la migliore".
+*/
+function getBestLabel(
+dev: Dev
+): string {
+if (dev.gender === "f") {
+return "la migliore";
+}
+
+return "il migliore";
+}
+
+/*
+Frase finale del vincitore.
+*/
+function getOverallText(
+dev: Dev,
+fullName: string
+): string {
+if (dev.gender === "f") {
+return (
+"Complessivamente, " +
+`la sviluppatrice più completa è ${fullName}.`
+);
+}
+
+return (
+"Complessivamente, " +
+`lo sviluppatore più completo è ${fullName}.`
+);
+}
 
 function ComparisonResults({
-  devA,
-  devB,
+devA,
+devB,
 }: ComparisonResultsProps) {
 
+const fullNameA =
+`${devA.firstname} ${devA.lastname}`;
 
-  const fullNameA =
-    `${devA.firstname} ${devA.lastname}`;
+const fullNameB =
+`${devB.firstname} ${devB.lastname}`;
 
-  const fullNameB =
-    `${devB.firstname} ${devB.lastname}`;
+const pairLabel =
+getPairLabel(
+devA,
+devB
+);
+
+/*
+Skill presenti in entrambi
+i profili.
+*/
+const sharedSkills =
+devA.skills.filter(
+(skillA) =>
+getSkillByLabel(
+devB,
+skillA.label
+)
+);
+
+/*
+Skill separate nelle
+due colonne.
+*/
+const frontendSkills =
+sharedSkills.filter(
+(skill) =>
+skill.type === "front-end"
+);
+
+const backendSkills =
+sharedSkills.filter(
+(skill) =>
+skill.type === "back-end"
+);
+
+/*
+Risultati delle medie.
+*/
+const frontendResult =
+compareValues(
+calculateAverageByType(
+devA,
+"front-end"
+),
+calculateAverageByType(
+devB,
+"front-end"
+)
+);
+
+const backendResult =
+compareValues(
+calculateAverageByType(
+devA,
+"back-end"
+),
+calculateAverageByType(
+devB,
+"back-end"
+)
+);
+
+const overallResult =
+compareValues(
+calculateOverallAverage(devA),
+calculateOverallAverage(devB)
+);
+
+function getWinnerDev(
+result: ComparisonResult
+): Dev | null {
+if (result === "A") {
+return devA;
+}
 
 
+if (result === "B") {
+  return devB;
+}
 
-  const sharedSkills =
-    devA.skills.filter(
-      (skillA) =>
-        getSkillByLabel(
-          devB,
-          skillA.label
-        )
-    );
+return null;
 
 
+}
 
-  const frontendSkills =
-    sharedSkills.filter(
-      (skill) =>
-        skill.type === "front-end"
-    );
+function getWinnerName(
+result: ComparisonResult
+): string | null {
+if (result === "A") {
+return fullNameA;
+}
+if (result === "B") {
+  return fullNameB;
+}
+
+return null;
 
 
-  const backendSkills =
-    sharedSkills.filter(
-      (skill) =>
-        skill.type === "back-end"
-    );
+}
+
+/*
+Frase della media generale
+Front-end o Back-end.
+*/
+function getCategoryText(
+result: ComparisonResult,
+category: string
+): string {
+
+  if (result === "tie") {
+  return (
+    `Per il ${category}, ` +
+    `${pairLabel} sono alla pari.`
+  );
+}
+
+const winnerDev =
+  getWinnerDev(result);
+
+const winnerName =
+  getWinnerName(result);
+
+if (
+  !winnerDev ||
+  !winnerName
+) {
+  return "";
+}
+
+return (
+  `Se vuoi ${getBestLabel(
+    winnerDev
+  )} nel ${category}, ` +
+  `scegli ${winnerName}.`
+);
 
 
+}
 
-  const frontendResult =
-    compareValues(
-      calculateAverageByType(
-        devA,
-        "front-end"
-      ),
-      calculateAverageByType(
+/*
+Frase finale.
+*/
+function getFinalText(): string {
+
+
+if (overallResult === "tie") {
+  return (
+    "Complessivamente, " +
+    `${pairLabel} sono alla pari.`
+  );
+}
+
+const winnerDev =
+  getWinnerDev(
+    overallResult
+  );
+
+const winnerName =
+  getWinnerName(
+    overallResult
+  );
+
+if (
+  !winnerDev ||
+  !winnerName
+) {
+  return "";
+}
+
+return getOverallText(
+  winnerDev,
+  winnerName
+);
+
+}
+
+/*
+Crea le card delle skill.
+
+```
+Il colore dipende soltanto
+dal tipo:
+front-end = viola
+back-end = verde.
+```
+
+*/
+function renderSkills(
+skills: Skill[],
+type: SkillType
+) {
+
+return skills.map(
+  (skillA) => {
+
+    const skillB =
+      getSkillByLabel(
         devB,
-        "front-end"
-      )
-    );
+        skillA.label
+      );
 
 
-  const backendResult =
-    compareValues(
-      calculateAverageByType(
-        devA,
-        "back-end"
-      ),
-      calculateAverageByType(
-        devB,
-        "back-end"
-      )
-    );
-
-
-
-  const overallResult =
-    compareValues(
-      calculateOverallAverage(devA),
-      calculateOverallAverage(devB)
-    );
-
-
-
-
-  function getWinnerName(
-    result: "A" | "B" | "tie"
-  ) {
-
-    if (result === "A") {
-      return fullNameA;
+    if (!skillB) {
+      return null;
     }
 
-    if (result === "B") {
-      return fullNameB;
-    }
 
-    return null;
-  }
+    const result =
+      compareValues(
+        skillA.value,
+        skillB.value
+      );
 
-
-
-  function getCategoryText(
-    result: "A" | "B" | "tie",
-    category: string
-  ) {
 
     if (result === "tie") {
       return (
-        `Per il ${category}, `
-        + "i due sviluppatori sono alla pari."
+
+        <article
+          key={skillA.label}
+          className={
+            `comparison-card ${type}`
+          }
+        >
+
+          <p>
+
+            Per{" "}
+
+            <strong>
+              {skillA.label}
+            </strong>
+
+            , {pairLabel}{" "}
+
+            sono alla pari.
+
+          </p>
+
+        </article>
+
       );
     }
 
 
-    return (
-      `Per il ${category}, `
-      + `la scelta migliore è ${getWinnerName(result)}.`
-    );
-  }
-
-
-
-  function getOverallText() {
-
-    if (overallResult === "tie") {
-      return (
-        "Complessivamente, "
-        + "i due sviluppatori sono alla pari."
+    const winnerDev =
+      getWinnerDev(
+        result
       );
+
+
+    const winnerName =
+      getWinnerName(
+        result
+      );
+
+
+    if (
+      !winnerDev ||
+      !winnerName
+    ) {
+      return null;
     }
 
 
-    const winner =
-      overallResult === "A"
-        ? devA
-        : devB;
-
-
-    const name =
-      overallResult === "A"
-        ? fullNameA
-        : fullNameB;
-
-
     return (
-      `Complessivamente, ${
-        getDeveloperLabel(winner)
-      } più completo è ${name}.`
-    );
-  }
-
-
-
-
-  function renderSkills(
-    skills: Skill[]
-  ) {
-
-    return skills.map(
-      (skillA) => {
-
-        const skillB =
-          getSkillByLabel(
-            devB,
-            skillA.label
-          );
-
-
-        if (!skillB) {
-          return null;
-        }
-
-
-        const result =
-          compareValues(
-            skillA.value,
-            skillB.value
-          );
-
-
-        return (
-
-          <article
-            key={skillA.label}
-            className={
-              `comparison-card ${
-                result === "A"
-                ? "winner-a"
-                : result === "B"
-                ? "winner-b"
-                : "tie"
-              }`
-            }
-          >
-
-            <p>
-
-              Se vuoi il migliore in{" "}
-
-              <strong>
-                {skillA.label}
-              </strong>
-
-              , scegli{" "}
-
-              <strong>
-                {
-                  result === "A"
-                  ? fullNameA
-                  : result === "B"
-                  ? fullNameB
-                  : "nessuno, sono pari"
-                }
-              </strong>
-
-              .
-
-            </p>
-
-          </article>
-
-        );
-      }
-    );
-  }
-
-
-
-
-
-  return (
-
-    <section className="comparison-results">
-
-
-      <h2>
-        Chi dovresti scegliere tra{" "}
-        {fullNameA} e {fullNameB}?
-      </h2>
-
-
-
-      <div className="comparison-columns">
-
-
-        <div className="comparison-column">
-
-          <h3>
-            Front-end
-          </h3>
-
-
-          {renderSkills(
-            frontendSkills
-          )}
-
-
-          <article
-            className="comparison-card"
-          >
-            <p>
-              {
-                getCategoryText(
-                  frontendResult,
-                  "front-end"
-                )
-              }
-            </p>
-          </article>
-
-
-        </div>
-
-
-
-
-
-        <div className="comparison-column">
-
-          <h3>
-            Back-end
-          </h3>
-
-
-          {renderSkills(
-            backendSkills
-          )}
-
-
-          <article
-            className="comparison-card"
-          >
-            <p>
-              {
-                getCategoryText(
-                  backendResult,
-                  "back-end"
-                )
-              }
-            </p>
-          </article>
-
-
-        </div>
-
-
-      </div>
-
-
-
 
       <article
+        key={skillA.label}
         className={
-          `comparison-overall ${
-            overallResult === "A"
-            ? "winner-a"
-            : overallResult === "B"
-            ? "winner-b"
-            : "tie"
-          }`
+          `comparison-card ${type}`
         }
       >
 
         <p>
-          {getOverallText()}
+
+          Se vuoi{" "}
+
+          {getBestLabel(
+            winnerDev
+          )}
+
+          {" "}in{" "}
+
+          <strong>
+            {skillA.label}
+          </strong>
+
+          , scegli{" "}
+
+          <strong>
+            {winnerName}
+          </strong>
+
+          .
+
         </p>
 
       </article>
 
+    );
+  }
+);
 
-
-    </section>
-
-  );
 }
 
+return (
+
+<section className="comparison-results">
+
+  <h2>
+
+    Chi dovresti scegliere tra{" "}
+
+    {fullNameA}
+
+    {" "}e{" "}
+
+    {fullNameB}
+
+    ?
+
+  </h2>
+
+
+  <div className="comparison-columns">
+
+
+    {/* COLONNA FRONT-END */}
+
+    <div className="comparison-column">
+
+      <h3>
+        Front-end
+      </h3>
+
+
+      {renderSkills(
+        frontendSkills,
+        "front-end"
+      )}
+
+
+      <article
+        className="
+          comparison-card
+          front-end
+        "
+      >
+
+        <p>
+
+          {getCategoryText(
+            frontendResult,
+            "front-end"
+          )}
+
+        </p>
+
+      </article>
+
+    </div>
+
+
+    {/* COLONNA BACK-END */}
+
+    <div className="comparison-column">
+
+      <h3>
+        Back-end
+      </h3>
+
+
+      {renderSkills(
+        backendSkills,
+        "back-end"
+      )}
+
+
+      <article
+        className="
+          comparison-card
+          back-end
+        "
+      >
+
+        <p>
+
+          {getCategoryText(
+            backendResult,
+            "back-end"
+          )}
+
+        </p>
+
+      </article>
+
+    </div>
+
+
+  </div>
+
+
+  {/* RISULTATO FINALE */}
+
+  <article
+    className="comparison-overall"
+  >
+
+    <p>
+
+      {getFinalText()}
+
+    </p>
+
+  </article>
+
+
+</section>
+
+);
+}
 
 export default ComparisonResults;
